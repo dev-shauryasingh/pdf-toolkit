@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PDF Tools</title>
+  <meta name="description" content="PDF Tools – Merge, Split, Compress and Scan PDFs entirely in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff6a00">
+
+</head>
+
+<body>
+
+  <!-- ================= APP SHELL ================= -->
+  <div id="app" class="app-shell">
+
+    <!-- ===== SCREEN: HOME ===== -->
+    <div class="screen active" id="screen-home">
+      <header class="home-header">
+        <div class="header-user">
+          <div class="avatar">
+            <svg viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="20" fill="#E8D5C4" />
+              <circle cx="20" cy="16" r="7" fill="#C4956A" />
+              <ellipse cx="20" cy="33" rx="11" ry="7" fill="#C4956A" />
+            </svg>
+          </div>
+          <div class="header-greeting">
+            <span class="greeting-text" id="greeting-text">Good Morning</span>
+            <span class="user-name" id="user-name">User</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="home-notif-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="home-content">
+        <section class="tools-section">
+          <h2 class="section-label">TOOLS</h2>
+          <div class="tools-grid">
+            <button class="tool-card" data-tool="merge" id="tool-merge">
+              <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg></div>
+              <span class="tool-name">Merge PDF</span>
+              <span class="tool-desc">Combine files</span>
+            </button>
+            <button class="tool-card" data-tool="split" id="tool-split">
+              <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg></div>
+              <span class="tool-name">Split PDF</span>
+              <span class="tool-desc">Extract pages</span>
+            </button>
+            <button class="tool-card" data-tool="scan" id="tool-scan">
+              <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <polyline points="8,12 12,8 16,12" />
+                  <line x1="12" y1="8" x2="12" y2="16" />
+                </svg></div>
+              <span class="tool-name">Scan to PDF</span>
+              <span class="tool-desc">Scan photos and convert them into a PDF document.</span>
+            </button>
+            <button class="tool-card" data-tool="compress" id="tool-compress">
+              <div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="15,3 21,3 21,9" />
+                  <polyline points="9,21 3,21 3,15" />
+                  <line x1="21" y1="3" x2="14" y2="10" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg></div>
+              <span class="tool-name">Compress PDF</span>
+              <span class="tool-desc">Reduce file size</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="recent-section">
+          <div class="recent-header">
+            <h2 class="section-label">RECENT FILES</h2>
+            <button class="view-all-btn" id="home-view-all">View All</button>
+          </div>
+          <div class="recent-files-container" id="recent-files-container">
+            <div class="empty-state" id="empty-recent">
+              <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14,2 14,8 20,8" />
+                  <line x1="8" y1="13" x2="16" y2="13" />
+                  <line x1="8" y1="17" x2="12" y2="17" />
+                </svg></div>
+              <p class="empty-title">No recent files yet</p>
+              <p class="empty-subtitle">Processed PDFs will appear here for quick access</p>
+            </div>
+            <div class="recent-list" id="recent-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <button class="fab" id="fab-home" aria-label="Add file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+
+
+      <button id="install-btn" style="display:none; position:fixed; bottom:20px; right:20px; z-index:999;">
+        Install App
+      </button>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-screen="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9,22 9,12 15,12 15,22" />
+          </svg><span>Home</span></button>
+        <button class="nav-btn" data-screen="files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg><span>Documents</span></button>
+        <button class="nav-btn" data-screen="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg><span>Settings</span></button>
+      </nav>
+    </div>
+
+    <!-- ===== SCREEN: FILES ===== -->
+    <div class="screen" id="screen-files">
+      <header class="files-header">
+        <h1 class="page-title">Documents</h1>
+        <button class="icon-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </button>
+      </header>
+      <div class="files-content">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" id="file-search" placeholder="Search your PDFs..." />
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="recent">Recent</button>
+          <button class="filter-tab" data-filter="starred">Starred</button>
+          <button class="filter-tab" data-filter="shared">Shared</button>
+        </div>
+        <div class="file-list" id="file-list">
+          <div class="empty-state files-empty">
+            <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14,2 14,8 20,8" />
+              </svg></div>
+            <p class="empty-title">No documents yet</p>
+            <p class="empty-subtitle">Upload or process a PDF to get started</p>
+          </div>
+        </div>
+      </div>
+      <button class="fab" id="fab-files" aria-label="Add file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+      <nav class="bottom-nav">
+        <button class="nav-btn" data-screen="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9,22 9,12 15,12 15,22" />
+          </svg><span>Home</span></button>
+        <button class="nav-btn active" data-screen="files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg><span>Documents</span></button>
+        <button class="nav-btn" data-screen="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg><span>Settings</span></button>
+      </nav>
+    </div>
+
+    <!-- ===== SCREEN: SETTINGS ===== -->
+    <div class="screen" id="screen-settings">
+      <header class="settings-header">
+        <h1 class="page-title">Settings</h1>
+        <div class="avatar sm">
+          <svg viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="20" fill="#E8D5C4" />
+            <circle cx="20" cy="16" r="7" fill="#C4956A" />
+            <ellipse cx="20" cy="33" rx="11" ry="7" fill="#C4956A" />
+          </svg>
+        </div>
+      </header>
+      <div class="settings-content">
+        <div class="settings-group">
+          <p class="settings-group-label">APP APPEARANCE</p>
+          <div class="settings-card">
+            <div class="settings-row">
+              <div class="settings-row-icon orange"><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg></div>
+              <div class="settings-row-text">
+                <span class="settings-row-title">Dark Mode</span>
+                <span class="settings-row-sub">Reduce eye strain at night</span>
+              </div>
+              <label class="toggle" id="dark-mode-toggle-wrap">
+                <input type="checkbox" id="dark-mode-toggle" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-group-label">CLOUD STORAGE</p>
+          <div class="settings-card storage-card">
+            <div class="storage-ring-wrap">
+              <svg class="storage-ring" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" stroke="#F0EEF5" stroke-width="12" fill="none" />
+                <circle cx="60" cy="60" r="50" stroke="#E55A2B" stroke-width="12" fill="none" stroke-dasharray="314"
+                  stroke-dashoffset="173" stroke-linecap="round" transform="rotate(-90 60 60)" id="storage-ring-fill" />
+              </svg>
+              <div class="storage-ring-text">
+                <span class="storage-pct" id="storage-pct">0%</span>
+                <span class="storage-used-label">USED</span>
+              </div>
+            </div>
+            <p class="storage-mb" id="storage-mb">0 MB of 100 MB</p>
+            <p class="storage-hint">Upgrade to Premium for 2GB storage</p>
+            <button class="btn-upgrade">Upgrade Plan</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-group-label">DATA MANAGEMENT</p>
+          <div class="settings-card">
+            <div class="settings-row">
+              <div class="settings-row-icon orange-light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <polyline points="1,4 1,10 7,10" />
+                  <path d="M3.51 15a9 9 0 1 0 .49-3.63" />
+                </svg></div>
+              <div class="settings-row-text">
+                <span class="settings-row-title">Clear Cache</span>
+              </div>
+              <button class="btn-clear" id="btn-clear-cache">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-group-label">ABOUT</p>
+          <div class="settings-card">
+            <div class="settings-row border-bottom">
+              <div class="settings-row-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg></div>
+              <div class="settings-row-text"><span class="settings-row-title">Version</span></div>
+              <span class="settings-row-value">2.4.0</span>
+            </div>
+            <div class="settings-row border-bottom">
+              <div class="settings-row-icon yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <polygon
+                    points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2" />
+                </svg></div>
+              <div class="settings-row-text"><span class="settings-row-title">Rate App</span></div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9,18 15,12 9,6" />
+              </svg>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-icon gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg></div>
+              <div class="settings-row-text"><span class="settings-row-title">Legal &amp; Privacy</span></div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9,18 15,12 9,6" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="fab" id="fab-settings" aria-label="Add file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+      <nav class="bottom-nav">
+        <button class="nav-btn" data-screen="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9,22 9,12 15,12 15,22" />
+          </svg><span>Home</span></button>
+        <button class="nav-btn" data-screen="files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg><span>Documents</span></button>
+        <button class="nav-btn active" data-screen="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg><span>Settings</span></button>
+      </nav>
+    </div>
+
+    <!-- ===== SCREEN: MERGE PDF ===== -->
+    <div class="screen tool-screen" id="screen-merge">
+      <header class="tool-header">
+        <button class="back-btn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <polyline points="15,18 9,12 15,6" />
+          </svg></button>
+        <h1 class="tool-title">Merge PDF</h1>
+        <div></div>
+      </header>
+      <div class="tool-content">
+        <div class="upload-zone" id="merge-drop-zone">
+          <div class="upload-zone-inner">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17,8 12,3 7,8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg></div>
+            <p class="upload-title">Drop PDFs here</p>
+            <p class="upload-sub">or tap to browse</p>
+            <button class="btn-primary sm" id="merge-browse">Browse Files</button>
+          </div>
+        </div>
+        <input type="file" id="merge-input" accept="application/pdf" multiple hidden />
+
+        <div class="file-chips" id="merge-file-list"></div>
+
+        <button class="btn-action" id="merge-btn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          MERGE PDF NOW
+        </button>
+        <div class="progress-wrap hidden" id="merge-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" id="merge-progress-fill"></div>
+          </div>
+          <p class="progress-text" id="merge-progress-text">Merging…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: SPLIT PDF ===== -->
+    <div class="screen tool-screen" id="screen-split">
+      <header class="tool-header">
+        <button class="back-btn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <polyline points="15,18 9,12 15,6" />
+          </svg></button>
+        <h1 class="tool-title">Split PDF</h1>
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="5" r="1" />
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="12" cy="19" r="1" />
+          </svg></button>
+      </header>
+      <div class="tool-content">
+        <div class="split-file-card" id="split-file-card" style="display:none">
+          <div class="split-thumb" id="split-thumb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#E55A2B" stroke-width="1.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14,2 14,8 20,8" />
+            </svg>
+          </div>
+          <div class="split-file-info">
+            <p class="split-file-name" id="split-file-name">-</p>
+            <p class="split-file-meta" id="split-file-meta">-</p>
+            <button class="change-file-btn" id="split-change">Change File</button>
+          </div>
+        </div>
+        <div class="upload-zone compact" id="split-drop-zone">
+          <div class="upload-zone-inner">
+            <div class="upload-icon sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17,8 12,3 7,8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg></div>
+            <p class="upload-title sm">Select a PDF to split</p>
+            <button class="btn-primary sm" id="split-browse">Browse</button>
+          </div>
+        </div>
+        <input type="file" id="split-input" accept="application/pdf" hidden />
+
+        <div id="split-options" style="display:none">
+          <div class="section-label mt">SPLIT METHOD</div>
+          <div class="method-tabs">
+            <button class="method-tab active" data-method="extract-all">Extract All</button>
+            <button class="method-tab" data-method="range">Range</button>
+            <button class="method-tab" data-method="specific">Specific</button>
+          </div>
+
+          <div id="method-extract-all" class="method-panel active">
+            <p class="method-hint">All pages will be extracted as individual PDFs.</p>
+          </div>
+
+          <div id="method-range" class="method-panel">
+            <div class="range-inputs">
+              <div class="range-field">
+                <label>From Page</label>
+                <input type="number" id="split-from" min="1" value="1" />
+              </div>
+              <div class="range-field">
+                <label>To Page</label>
+                <input type="number" id="split-to" min="1" value="10" />
+              </div>
+            </div>
+          </div>
+
+          <div id="method-specific" class="method-panel">
+            <p class="method-hint">Enter page numbers separated by commas (e.g. 1,3,5-7)</p>
+            <input type="text" class="pages-input" id="split-pages" placeholder="e.g. 1,3,5-7" />
+          </div>
+
+          <div class="section-label mt">PAGE SELECTION
+            <button class="select-all-btn" id="split-select-all">Select All</button>
+          </div>
+          <div class="page-grid" id="split-page-grid"></div>
+
+          <button class="btn-action" id="split-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+            SPLIT PDF NOW
+          </button>
+        </div>
+        <div class="progress-wrap hidden" id="split-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" id="split-progress-fill"></div>
+          </div>
+          <p class="progress-text" id="split-progress-text">Splitting…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: COMPRESS PDF ===== -->
+    <div class="screen tool-screen" id="screen-compress">
+      <header class="tool-header">
+        <button class="back-btn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <polyline points="15,18 9,12 15,6" />
+          </svg></button>
+        <h1 class="tool-title">Compress PDF</h1>
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="5" r="1" />
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="12" cy="19" r="1" />
+          </svg></button>
+      </header>
+      <div class="tool-content">
+        <div class="compress-file-card" id="compress-file-card" style="display:none">
+          <div class="compress-icon"><svg viewBox="0 0 24 24" fill="#E55A2B">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14,2 14,8 20,8" fill="none" stroke="white" stroke-width="1.5" />
+            </svg></div>
+          <div class="compress-file-info">
+            <p class="compress-file-name" id="compress-file-name">-</p>
+            <p class="compress-file-meta" id="compress-file-modified">-</p>
+            <span class="compress-size-badge" id="compress-size-badge">0 MB</span>
+          </div>
+          <button class="change-file-btn" id="compress-change">Change</button>
+        </div>
+        <div class="upload-zone compact" id="compress-drop-zone">
+          <div class="upload-zone-inner">
+            <div class="upload-icon sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17,8 12,3 7,8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg></div>
+            <p class="upload-title sm">Select a PDF to compress</p>
+            <button class="btn-primary sm" id="compress-browse">Browse</button>
+          </div>
+        </div>
+        <input type="file" id="compress-input" accept="application/pdf" hidden />
+
+        <div id="compress-options" style="display:none">
+          <div class="section-label mt">SELECT COMPRESSION LEVEL</div>
+          <div class="compress-levels">
+            <button class="compress-level" data-level="low">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22,12 18,12 15,21 9,3 6,12 2,12" />
+              </svg>
+              <span class="level-name">LOW</span>
+              <span class="level-hint">Best quality</span>
+            </button>
+            <button class="compress-level active" data-level="medium">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="13" width="4" height="8" />
+                <rect x="9" y="8" width="4" height="13" />
+                <rect x="16" y="3" width="4" height="18" />
+              </svg>
+              <span class="level-name">MEDIUM</span>
+              <span class="level-hint">Recommended</span>
+            </button>
+            <button class="compress-level" data-level="high">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15,3 21,3 21,9" />
+                <polyline points="9,21 3,21 3,15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+              <span class="level-name">HIGH</span>
+              <span class="level-hint">Max savings</span>
+            </button>
+          </div>
+
+          <div class="savings-card">
+            <p class="savings-title">Estimated Savings</p>
+            <div class="savings-row">
+              <div>
+                <p class="savings-label">Before</p>
+                <p class="savings-size" id="compress-before">0 MB</p>
+              </div>
+              <svg class="arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9,18 15,12 9,6" />
+              </svg>
+              <div>
+                <p class="savings-label">After</p>
+                <p class="savings-size after" id="compress-after">0 MB</p>
+              </div>
+            </div>
+            <div class="savings-badge" id="compress-savings-badge">You'll save ~0% of storage space</div>
+          </div>
+
+          <div class="compress-extra-row">
+            <button class="text-btn">Advanced Settings</button>
+            <button class="text-btn">View History</button>
+          </div>
+
+          <button class="btn-action compress-action" id="compress-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15,3 21,3 21,9" />
+              <polyline points="9,21 3,21 3,15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+            COMPRESS NOW
+          </button>
+        </div>
+        <div class="progress-wrap hidden" id="compress-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" id="compress-progress-fill"></div>
+          </div>
+          <p class="progress-text" id="compress-progress-text">Compressing…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: SCAN TO PDF ===== -->
+    <div class="screen tool-screen" id="screen-scan">
+      <header class="tool-header dark">
+        <button class="back-btn white" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <polyline points="15,18 9,12 15,6" />
+          </svg></button>
+        <h1 class="tool-title">Scan to PDF</h1>
+        <div class="scan-header-actions">
+          <button class="icon-btn white" id="scan-flash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2" />
+            </svg></button>
+          <button class="icon-btn white" id="scan-settings-btn"><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg></button>
+        </div>
+      </header>
+      <div class="scan-body">
+        <div class="camera-area" id="camera-area">
+          <video id="scan-video" autoplay playsinline muted></video>
+          <div class="scan-overlay">
+            <div class="scan-frame"></div>
+            <p class="scan-hint" id="scan-hint">Point camera at document</p>
+          </div>
+          <div class="no-camera-msg" id="no-camera-msg" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5" width="64">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <p>Camera not available</p>
+            <p class="small">Use the Gallery button to upload images</p>
+          </div>
+        </div>
+
+        <div class="scan-panel">
+          <div class="scan-panel-top">
+            <span class="scanned-label">SCANNED PAGES (<span id="scan-count">0</span>)</span>
+            <span class="auto-detect">Auto-detecting…</span>
+          </div>
+          <div class="scan-thumbnails" id="scan-thumbnails"></div>
+        </div>
+
+        <div class="scan-controls">
+          <button class="scan-ctrl-btn" id="scan-gallery">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21,15 16,10 5,21" />
+            </svg>
+            <span>Gallery</span>
+          </button>
+          <button class="shutter-btn" id="scan-capture">
+            <div class="shutter-inner"></div>
+          </button>
+          <button class="scan-ctrl-btn" id="scan-auto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2" />
+            </svg>
+            <span>Auto</span>
+          </button>
+        </div>
+        <input type="file" id="scan-gallery-input" accept="image/*" multiple hidden />
+
+        <div class="scan-footer">
+          <button class="btn-secondary" id="scan-add-page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="16" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+            </svg>
+            Add Page
+          </button>
+          <button class="btn-primary done-btn" id="scan-done" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20,6 9,17 4,12" />
+            </svg>
+            Done &amp; Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN: PDF VIEWER ===== -->
+    <div class="screen tool-screen" id="screen-viewer">
+      <header class="tool-header viewer-header">
+        <button class="back-btn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <polyline points="15,18 9,12 15,6" />
+          </svg></button>
+        <div class="viewer-title-wrap">
+          <h1 class="tool-title" id="viewer-title">Document.pdf</h1>
+          <p class="viewer-subtitle" id="viewer-subtitle">MODIFIED JUST NOW</p>
+        </div>
+        <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="5" r="1" />
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="12" cy="19" r="1" />
+          </svg></button>
+      </header>
+      <!-- ✅ UPDATED VIEWER CONTENT -->
+      <div class="viewer-content" id="viewer-content">
+        <div id="pdf-render-container"></div>
+      </div>
+      <div class="viewer-zoom-controls">
+        <button class="zoom-btn" id="zoom-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            <line x1="8" y1="11" x2="14" y2="11" />
+          </svg></button>
+        <button class="zoom-btn" id="zoom-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            <line x1="11" y1="8" x2="11" y2="14" />
+            <line x1="8" y1="11" x2="14" y2="11" />
+          </svg></button>
+        <span class="page-indicator" id="viewer-page-indicator">1 of 1</span>
+
+
+        <button class="zoom-btn" id="zoom-full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <polyline points="15,3 21,3 21,9" />
+            <polyline points="9,21 3,21 3,15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg></button>
+      </div>
+      <div class="viewer-actions">
+        <button class="viewer-action-btn" id="viewer-share">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span>SHARE</span>
+        </button>
+        <button class="viewer-action-btn active" id="viewer-save">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7,10 12,15 17,10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>SAVE</span>
+        </button>
+        <button class="viewer-action-btn" id="viewer-rename">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+          </svg>
+          <span>RENAME</span>
+        </button>
+        <button class="viewer-action-btn danger" id="viewer-delete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3,6 5,6 21,6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </svg>
+          <span>DELETE</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== GLOBAL HIDDEN INPUTS ===== -->
+    <input type="file" id="global-file-input" accept="application/pdf" hidden />
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast hidden" id="toast"><span id="toast-msg"></span></div>
+
+    <!-- ===== MODAL: Rename ===== -->
+    <div class="modal-overlay hidden" id="rename-modal">
+      <div class="modal">
+        <h3 class="modal-title">Rename File</h3>
+        <input type="text" class="modal-input" id="rename-input" />
+        <div class="modal-actions">
+          <button class="modal-btn cancel" id="rename-cancel">Cancel</button>
+          <button class="modal-btn confirm" id="rename-confirm">Rename</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: Delete confirm ===== -->
+    <div class="modal-overlay hidden" id="delete-modal">
+      <div class="modal">
+        <h3 class="modal-title">Delete File?</h3>
+        <p class="modal-body">This will remove the file from your library. This action cannot be undone.</p>
+        <div class="modal-actions">
+          <button class="modal-btn cancel" id="delete-cancel">Cancel</button>
+          <button class="modal-btn danger" id="delete-confirm">Delete</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-shell -->
+
+
+  <script src="app.js"></script>
+  <script src="viewer.js"></script>
+
+
+  <!-- ✅ SERVICE WORKER YAHAN ADD KAR -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("SW Registered"))
+        .catch(err => console.log("SW Error", err));
+    }
+  </script>
+
+</body>
+
+</html>
